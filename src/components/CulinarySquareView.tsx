@@ -193,9 +193,9 @@ export const CulinarySquareView: React.FC<CulinarySquareViewProps> = ({
             </h1>
             <p className="text-xs sm:text-sm text-[#7A7268] leading-relaxed font-serif">
               {language === 'zh-CN' ? (
-                <>汇聚<strong>「食味手记官方主厨」严选零失败菜单</strong>与全国厨友公开分享的私房好菜。首次使用可直接按主题菜单整套学习，或<strong>一键收录到自己的手帐本</strong>自由改版复刻！</>
+                <>汇聚<strong>「食味手记官方主厨」严选零失败菜单</strong>与本机手帐公开分享的私房好菜（单机离线存储作用域）。首次使用可直接按主题菜单整套学习，或<strong>一键收录到自己的手帐本</strong>自由改版复刻！</>
               ) : (
-                <>Explore <strong>Official Chef Curated Menus</strong> and community signature dishes across 6 culinary categories. Clone single recipes or entire menus into your personal journal with one click!</>
+                <>Explore <strong>Official Chef Curated Menus</strong> and locally shared signature dishes across 6 culinary categories (local-first storage). Clone single recipes or entire menus into your personal journal with one click!</>
               )}
             </p>
           </div>

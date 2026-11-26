@@ -220,7 +220,7 @@ export const zhTranslations: Record<TranslationKey, string> = {
   'square.mastheadBadge': 'PUBLIC CULINARY SQUARE',
   'square.heroSub': '厨友灵感广场 · 烟火人间',
   'square.heroTitle': '食味广场：看大家今天都在做什么好吃的',
-  'square.heroDesc': '浏览来自全国各地手帐作者公开分享的私房菜谱与烘焙手作。看到心动的食谱，可以一键收录到自己的手帐本中自由改版复刻！',
+  'square.heroDesc': '浏览官方严选零失败菜谱与本机手帐公开分享的私房手作。看到心动的食谱，可以一键收录到自己的手帐本中自由改版复刻！',
   'square.searchPlaceholder': '搜索广场公开菜谱、作者、食材...',
   'square.allCuisines': '全部美食',
   'square.allSubcategories': '全部细分',
@@ -237,8 +237,8 @@ export const zhTranslations: Record<TranslationKey, string> = {
 
   // Footer & Compliance
   'footer.brand': '❖ 食味手记',
-  'footer.multiPlatform': '多端支持：安卓 · 苹果 · 微信小程序 · 网页',
-  'footer.multiPlatformTitle': '查看安卓、苹果、微信小程序与网页端多端同步指南',
+  'footer.multiPlatform': '跨平台支持：安卓 · 苹果 · 微信访问 · 网页',
+  'footer.multiPlatformTitle': '查看安卓、苹果、微信端与网页端迁移备份指南',
   'footer.shareApp': '分享App (微信/二维码)',
   'footer.shareAppTitle': '通过微信或二维码分享APP给好友',
   'footer.privacy': '《隐私保护政策》',

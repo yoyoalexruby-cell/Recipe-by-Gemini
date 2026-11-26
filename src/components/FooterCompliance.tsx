@@ -37,7 +37,7 @@ export const FooterCompliance: React.FC<FooterComplianceProps> = ({
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#EADBCE] hover:border-[#C85A32] text-[#2C2723] hover:text-[#C85A32] text-[11px] font-medium transition-colors whitespace-nowrap"
             >
               <Smartphone className="w-3.5 h-3.5 text-[#C85A32]" />
-              <span>{language === 'zh-CN' ? 'App Store 上架与多端指南' : 'App Store & Multi-Platform Guide'}</span>
+              <span>{language === 'zh-CN' ? 'App Store 上架与跨平台指南' : 'App Store & Cross-Platform Guide'}</span>
             </button>
 
             {onOpenStoreAssets && (

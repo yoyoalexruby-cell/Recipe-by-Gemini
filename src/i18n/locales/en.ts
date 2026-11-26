@@ -220,7 +220,7 @@ export const enTranslations: Record<TranslationKey, string> = {
   'square.mastheadBadge': 'PUBLIC CULINARY SQUARE',
   'square.heroSub': 'Foodies & Flavors · Culinary Inspiration',
   'square.heroTitle': 'Culinary Square: See what delicious food everyone is cooking today',
-  'square.heroDesc': 'Browse private recipes and artisan baking shared publicly by journal authors worldwide. Love a recipe? Fork and clone it into your own journal with one click!',
+  'square.heroDesc': 'Browse curated signature recipes and locally shared home dishes (stored in your local device journal). Love a recipe? Clone it into your personal journal with one click!',
   'square.searchPlaceholder': 'Search community recipes, chefs, ingredients...',
   'square.allCuisines': 'All Cuisines',
   'square.allSubcategories': 'All Subcategories',
@@ -237,8 +237,8 @@ export const enTranslations: Record<TranslationKey, string> = {
 
   // Footer & Compliance
   'footer.brand': '❖ Culinary Journal',
-  'footer.multiPlatform': 'Multi-Platform: iOS · Android · Mini Program · Web',
-  'footer.multiPlatformTitle': 'View cross-platform sync guide for iOS, Android, WeChat and Web',
+  'footer.multiPlatform': 'Cross-Platform: iOS · Android · WeChat Browser · Web',
+  'footer.multiPlatformTitle': 'View backup & cross-device migration guide for iOS, Android, WeChat and Web',
   'footer.shareApp': 'Share App (QR / Link)',
   'footer.shareAppTitle': 'Share app with friends via QR code or link',
   'footer.privacy': 'Privacy Policy',

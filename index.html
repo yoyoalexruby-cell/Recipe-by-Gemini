@@ -3,106 +3,104 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // 1. Guard Object.defineProperty / defineProperties / Reflect.defineProperty at 0ms (before external stylesheets)
-      // Prevents conflicting browser wallet extensions (e.g. Phantom evmAsk.js + MetaMask)
-      // from throwing "TypeError: Cannot redefine property: ethereum"
-      (function() {
-        var WALLET_GLOBALS = {
-          ethereum: true,
-          web3: true,
-          phantom: true,
-          solana: true,
-          okxwallet: true,
-          rabby: true,
-          coinbaseWalletExtension: true,
-          trustwallet: true
-        };
-
-        var origDefineProperty = Object.defineProperty;
-        var origDefineProperties = Object.defineProperties;
-        var origGetOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
-
-        function isWindowTarget(target) {
-          return target === window || target === globalThis;
-        }
-
-        Object.defineProperty = function(target, prop, descriptor) {
-          if (isWindowTarget(target) && prop && WALLET_GLOBALS[String(prop)]) {
-            try {
-              var existing = origGetOwnPropertyDescriptor.call(Object, target, prop);
-              if (existing && existing.configurable === false) {
-                if (existing.writable && descriptor && 'value' in descriptor) {
-                  try { target[prop] = descriptor.value; } catch (_err) {}
-                }
-                return target;
-              }
-              var safeDesc = {};
-              if (descriptor && typeof descriptor === 'object') {
-                var descKeys = Object.keys(descriptor);
-                for (var k = 0; k < descKeys.length; k++) {
-                  var key = descKeys[k];
-                  safeDesc[key] = descriptor[key];
-                }
-                if ('get' in descriptor && !('get' in safeDesc)) safeDesc.get = descriptor.get;
-                if ('set' in descriptor && !('set' in safeDesc)) safeDesc.set = descriptor.set;
-                if ('value' in descriptor && !('value' in safeDesc)) safeDesc.value = descriptor.value;
-                if ('writable' in descriptor && !('writable' in safeDesc)) safeDesc.writable = descriptor.writable;
-                if ('enumerable' in descriptor && !('enumerable' in safeDesc)) safeDesc.enumerable = descriptor.enumerable;
-              }
-              safeDesc.configurable = true;
-              return origDefineProperty.call(Object, target, prop, safeDesc);
-            } catch (_e) {
-              return target;
-            }
-          }
-          return origDefineProperty.call(Object, target, prop, descriptor);
-        };
-
-        if (origDefineProperties) {
-          Object.defineProperties = function(target, props) {
-            if (isWindowTarget(target) && props && typeof props === 'object') {
-              var keys = Object.keys(props);
-              var hasWalletKey = false;
-              for (var i = 0; i < keys.length; i++) {
-                if (WALLET_GLOBALS[keys[i]]) {
-                  hasWalletKey = true;
-                  break;
-                }
-              }
-              if (hasWalletKey) {
-                for (var j = 0; j < keys.length; j++) {
-                  Object.defineProperty(target, keys[j], props[keys[j]]);
-                }
-                return target;
-              }
-            }
-            return origDefineProperties.call(Object, target, props);
-          };
-        }
-
-        if (typeof Reflect !== 'undefined' && Reflect.defineProperty) {
-          var origReflectDefineProperty = Reflect.defineProperty;
-          Reflect.defineProperty = function(target, prop, descriptor) {
-            if (isWindowTarget(target) && prop && WALLET_GLOBALS[String(prop)]) {
-              try {
-                Object.defineProperty(target, prop, descriptor);
-                return true;
-              } catch (_e) {
-                return true;
-              }
-            }
-            return origReflectDefineProperty.call(Reflect, target, prop, descriptor);
-          };
-        }
-      })();
-
-      // 2. Safe WebSocket shim strictly for Vite HMR on local / AI Studio preview hosts (HMR is disabled in iframe)
+      // 1 & 2. Preview/local-only shims (wallet extension collision guard + Vite HMR WebSocket shim)
+      // Strictly disabled on production domains so native browser globals remain untouched.
       (function() {
         var host = (typeof location !== 'undefined' && location.hostname) ? location.hostname : '';
         var isPreviewHost =
           host === 'localhost' ||
           host === '127.0.0.1' ||
           host.indexOf('ais-dev-') !== -1;
+
+        if (isPreviewHost) {
+          var WALLET_GLOBALS = {
+            ethereum: true,
+            web3: true,
+            phantom: true,
+            solana: true,
+            okxwallet: true,
+            rabby: true,
+            coinbaseWalletExtension: true,
+            trustwallet: true
+          };
+
+          var origDefineProperty = Object.defineProperty;
+          var origDefineProperties = Object.defineProperties;
+          var origGetOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
+
+          var isWindowTarget = function(target) {
+            return target === window || target === globalThis;
+          };
+
+          Object.defineProperty = function(target, prop, descriptor) {
+            if (isWindowTarget(target) && prop && WALLET_GLOBALS[String(prop)]) {
+              try {
+                var existing = origGetOwnPropertyDescriptor.call(Object, target, prop);
+                if (existing && existing.configurable === false) {
+                  if (existing.writable && descriptor && 'value' in descriptor) {
+                    try { target[prop] = descriptor.value; } catch (_err) {}
+                  }
+                  return target;
+                }
+                var safeDesc = {};
+                if (descriptor && typeof descriptor === 'object') {
+                  var descKeys = Object.keys(descriptor);
+                  for (var k = 0; k < descKeys.length; k++) {
+                    var key = descKeys[k];
+                    safeDesc[key] = descriptor[key];
+                  }
+                  if ('get' in descriptor && !('get' in safeDesc)) safeDesc.get = descriptor.get;
+                  if ('set' in descriptor && !('set' in safeDesc)) safeDesc.set = descriptor.set;
+                  if ('value' in descriptor && !('value' in safeDesc)) safeDesc.value = descriptor.value;
+                  if ('writable' in descriptor && !('writable' in safeDesc)) safeDesc.writable = descriptor.writable;
+                  if ('enumerable' in descriptor && !('enumerable' in safeDesc)) safeDesc.enumerable = descriptor.enumerable;
+                }
+                safeDesc.configurable = true;
+                return origDefineProperty.call(Object, target, prop, safeDesc);
+              } catch (_e) {
+                return target;
+              }
+            }
+            return origDefineProperty.call(Object, target, prop, descriptor);
+          };
+
+          if (origDefineProperties) {
+            Object.defineProperties = function(target, props) {
+              if (isWindowTarget(target) && props && typeof props === 'object') {
+                var keys = Object.keys(props);
+                var hasWalletKey = false;
+                for (var i = 0; i < keys.length; i++) {
+                  if (WALLET_GLOBALS[keys[i]]) {
+                    hasWalletKey = true;
+                    break;
+                  }
+                }
+                if (hasWalletKey) {
+                  for (var j = 0; j < keys.length; j++) {
+                    Object.defineProperty(target, keys[j], props[keys[j]]);
+                  }
+                  return target;
+                }
+              }
+              return origDefineProperties.call(Object, target, props);
+            };
+          }
+
+          if (typeof Reflect !== 'undefined' && Reflect.defineProperty) {
+            var origReflectDefineProperty = Reflect.defineProperty;
+            Reflect.defineProperty = function(target, prop, descriptor) {
+              if (isWindowTarget(target) && prop && WALLET_GLOBALS[String(prop)]) {
+                try {
+                  Object.defineProperty(target, prop, descriptor);
+                  return true;
+                } catch (_e) {
+                  return true;
+                }
+              }
+              return origReflectDefineProperty.call(Reflect, target, prop, descriptor);
+            };
+          }
+        }
 
         if (isPreviewHost && typeof window !== 'undefined' && window.WebSocket) {
           var NativeWebSocket = window.WebSocket;

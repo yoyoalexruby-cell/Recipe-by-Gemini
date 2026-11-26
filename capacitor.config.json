@@ -9,9 +9,6 @@
     "scheme": "CulinaryJournal"
   },
   "android": {
-    "allowMixedContent": true
-  },
-  "server": {
-    "cleartext": true
+    "allowMixedContent": false
   }
 }

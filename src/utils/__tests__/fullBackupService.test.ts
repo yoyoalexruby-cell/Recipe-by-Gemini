@@ -1,17 +1,19 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { UserProfile } from '../../types/auth';
 import { Recipe } from '../../types/recipe';
 import {
   CURRENT_BACKUP_VERSION,
   createFullBackupBundle,
+  downloadFullBackupJson,
   restoreFullBackupBundle,
   purgeAllUserDataCompletely,
 } from '../fullBackupService';
-import { MASTER_RECIPES_KEY, saveUserRecipeWithStatus } from '../multiUserStorage';
+import { MASTER_RECIPES_KEY, getUserRecipes, saveUserRecipeWithStatus } from '../multiUserStorage';
 import { getGitHubConfig, saveGitHubConfig } from '../githubSync';
 import { getClaimedTaskIds, claimTaskReward } from '../membershipService';
 import { getPantryCheckedIds, savePantryCheckedIds } from '../storage';
 import { getBlockedUserIds, blockUser, reportUGCContent, REPORTED_ITEMS_KEY } from '../ugcModeration';
+import { saveCurrentUser } from '../authService';
 
 const makeUser = (uid: string, displayName: string): UserProfile => ({
   uid,
@@ -58,6 +60,12 @@ const makeRecipe = (id: string, ownerId: string, title = '私房红烧肉'): Rec
 describe('fullBackupService', () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('round-trips personal data domains and defaults includeMediaBlobs to false', async () => {
@@ -102,6 +110,23 @@ describe('fullBackupService', () => {
     expect(getPantryCheckedIds(userNewDevice).ing_1).toBe(true);
   });
 
+  it('migrates guest-created recipes cleanly into a newly signed-in account via getUserRecipes', async () => {
+    saveUserRecipeWithStatus(makeRecipe('rec_guest_1', 'guest', '游客鸡蛋羹'), null);
+    const guestBundle = await createFullBackupBundle(null);
+    expect(guestBundle.accountUid).toBe('guest');
+    expect(guestBundle.recipes.some((r) => r.id === 'rec_guest_1')).toBe(true);
+
+    localStorage.clear();
+    const newChef = makeUser('usr_registered_chef', 'Registered Chef');
+    const res = await restoreFullBackupBundle(guestBundle, newChef);
+    expect(res.persisted).toBe(true);
+
+    const visibleRecipes = getUserRecipes(newChef);
+    const imported = visibleRecipes.find((r) => r.id === 'rec_guest_1');
+    expect(imported).toBeDefined();
+    expect(imported?.ownerId).toBe(newChef.uid);
+  });
+
   it('supports legacy v1 recipe arrays and rejects invalid schema versions', async () => {
     const user = makeUser('usr_legacy', 'LegacyUser');
     const legacyArray = [makeRecipe('rec_v1', 'old_device_uid', 'V1番茄炒蛋')];
@@ -120,7 +145,7 @@ describe('fullBackupService', () => {
     ).rejects.toThrow();
   });
 
-  it('reports failedDomains accurately when auxiliary storage quota is exceeded', async () => {
+  it('reports failedDomains accurately when auxiliary or master storage quota is exceeded', async () => {
     const user = makeUser('usr_quota', 'QuotaChef');
     const bundle = await createFullBackupBundle(user);
     bundle.pantryChecked = { key1: true };
@@ -143,6 +168,84 @@ describe('fullBackupService', () => {
     expect(result.domainStatus.failedDomains).toContain('备菜清单勾选状态');
 
     setItemSpy.mockRestore();
+
+    const masterQuotaSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key: string,
+      value: string
+    ) {
+      if (key === MASTER_RECIPES_KEY) {
+        throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+      }
+      return originalSetItem.call(this, key, value);
+    });
+
+    const failedMasterResult = await restoreFullBackupBundle(bundle, user);
+    expect(failedMasterResult.persisted).toBe(false);
+    expect(failedMasterResult.domainStatus.recipes).toBe(false);
+    expect(failedMasterResult.domainStatus.failedDomains).toContain('主食谱库');
+
+    masterQuotaSpy.mockRestore();
+  });
+
+  it('appends download anchor to document.body and delays ObjectURL revocation for iOS Safari', async () => {
+    vi.useFakeTimers();
+    const user = makeUser('usr_ios_dl', 'iOS Chef');
+    saveUserRecipeWithStatus(makeRecipe('rec_dl', user.uid, '油焖春笋'), user);
+
+    const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
+    const createSpy = vi.fn(() => 'blob:culinary-test-url');
+    const revokeSpy = vi.fn();
+    URL.createObjectURL = createSpy;
+    URL.revokeObjectURL = revokeSpy;
+
+    let wasInDomDuringClick = false;
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        wasInDomDuringClick = document.body.contains(this);
+      });
+
+    try {
+      const summary = await downloadFullBackupJson(user);
+      expect(summary.recipeCount).toBeGreaterThanOrEqual(1);
+      expect(wasInDomDuringClick).toBe(true);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(revokeSpy).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1500);
+      expect(revokeSpy).toHaveBeenCalledWith('blob:culinary-test-url');
+    } finally {
+      URL.createObjectURL = originalCreateObjectURL;
+      URL.revokeObjectURL = originalRevokeObjectURL;
+    }
+  });
+
+  it('captures reporterId automatically when logged in and removes those reports on purge', async () => {
+    const reporter = makeUser('usr_auto_reporter', 'Reporter');
+    saveCurrentUser(reporter);
+
+    reportUGCContent({
+      targetId: 'rec_implicit_rep',
+      targetType: 'recipe',
+      targetTitle: 'Implicit Report Target',
+      authorId: 'someone_else',
+      authorName: 'Someone',
+      reason: 'Inappropriate content',
+    });
+
+    const savedReports = JSON.parse(
+      localStorage.getItem(REPORTED_ITEMS_KEY) || '[]'
+    ) as Array<{ targetId: string; reporterId?: string }>;
+    expect(savedReports[0]?.targetId).toBe('rec_implicit_rep');
+    expect(savedReports[0]?.reporterId).toBe(reporter.uid);
+
+    await purgeAllUserDataCompletely(reporter.uid);
+    const afterPurge = JSON.parse(
+      localStorage.getItem(REPORTED_ITEMS_KEY) || '[]'
+    ) as Array<{ reporterId?: string }>;
+    expect(afterPurge).toEqual([]);
   });
 
   it('isolates per-UID settings and purges only the target user data on account deletion', async () => {

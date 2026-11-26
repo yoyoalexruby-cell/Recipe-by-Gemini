@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import QRCode from 'qrcode';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { Smartphone, Download, CheckCircle, Share, PlusSquare, X, Copy, Check, QrCode } from 'lucide-react';
+import { Smartphone, Download, CheckCircle, Share, PlusSquare, X, Copy, Check } from 'lucide-react';
 
 interface PWAInstallModalProps {
   isOpen: boolean;
@@ -8,13 +9,35 @@ interface PWAInstallModalProps {
 }
 
 export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClose }) => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, install } = usePWAInstall();
   const [copied, setCopied] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://culinary-journal.app';
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    QRCode.toDataURL(currentUrl, {
+      width: 240,
+      margin: 1.5,
+      color: {
+        dark: '#2C2723',
+        light: '#FFFFFF',
+      },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, currentUrl]);
 
   if (!isOpen) return null;
-
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://ais-pre-5iynx7acz5wmc4zbh2uoyc-66813115109.asia-northeast1.run.app';
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(currentUrl)}`;
 
   const copyUrl = () => {
     navigator.clipboard.writeText(currentUrl);
@@ -53,13 +76,17 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
             </h3>
 
             <div className="flex flex-col sm:flex-row items-center gap-4 bg-[#FAF7F2] p-3 rounded-lg border border-[#EADBCE]">
-              {/* QR Code */}
+              {/* QR Code (Generated 100% locally offline) */}
               <div className="w-28 h-28 bg-white p-1 rounded-lg border border-[#EADBCE] flex items-center justify-center shrink-0 shadow-2xs">
-                <img 
-                  src={qrUrl} 
-                  alt="扫码在手机打开" 
-                  className="w-full h-full object-contain"
-                />
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    alt="扫码在手机打开"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <span className="text-[10px] text-[#9A9085]">生成中...</span>
+                )}
               </div>
 
               <div className="flex-1 space-y-2 text-center sm:text-left">

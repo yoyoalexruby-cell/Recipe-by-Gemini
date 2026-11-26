@@ -26,7 +26,7 @@ const RATE_LIMIT_MAX_REQUESTS = 15; // Max 15 transcriptions per minute per IP
 const ADMIN_LOGIN_WINDOW_MS = 5 * 60_000;
 const ADMIN_LOGIN_MAX_ATTEMPTS = 5;
 const OPERATOR_TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
-const EPHEMERAL_SIGNING_KEY = crypto.randomBytes(32).toString('hex');
+const CONFIGURED_SIGNING_SECRET = (process.env.OPERATOR_SIGNING_SECRET || '').trim();
 
 const ipRequestTimestamps = new Map<string, number[]>();
 const adminAttemptTimestamps = new Map<string, number[]>();
@@ -59,12 +59,23 @@ function constantTimeSecretMatch(candidate: string, expected: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
+function getOperatorSigningKey(operatorSecret: string): string {
+  if (CONFIGURED_SIGNING_SECRET) {
+    return CONFIGURED_SIGNING_SECRET;
+  }
+  return crypto
+    .createHmac('sha256', 'culinary-journal-operator-signing-v1')
+    .update(operatorSecret, 'utf8')
+    .digest('hex');
+}
+
 function signOperatorToken(secret: string): string {
   const exp = Date.now() + OPERATOR_TOKEN_TTL_MS;
   const nonce = crypto.randomBytes(12).toString('hex');
   const payload = `${exp}.${nonce}`;
+  const signingKey = getOperatorSigningKey(secret);
   const sig = crypto
-    .createHmac('sha256', `${EPHEMERAL_SIGNING_KEY}:${secret}`)
+    .createHmac('sha256', `${signingKey}:${secret}`)
     .update(payload)
     .digest('hex');
   return `${payload}.${sig}`;
@@ -79,8 +90,9 @@ function verifyOperatorToken(token: string, secret: string): boolean {
   if (!Number.isFinite(exp) || Date.now() > exp) return false;
 
   const payload = `${expStr}.${nonce}`;
+  const signingKey = getOperatorSigningKey(secret);
   const expectedSig = crypto
-    .createHmac('sha256', `${EPHEMERAL_SIGNING_KEY}:${secret}`)
+    .createHmac('sha256', `${signingKey}:${secret}`)
     .update(payload)
     .digest('hex');
 

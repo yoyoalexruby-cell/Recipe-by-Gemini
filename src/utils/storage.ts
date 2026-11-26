@@ -128,7 +128,12 @@ export function exportRecipesBackup(recipes: Recipe[]) {
   const a = document.createElement('a');
   a.href = url;
   a.download = `食味手记_食谱备份_v1.2.0_${formatLocalDate()}.json`;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 1500);
 }
 

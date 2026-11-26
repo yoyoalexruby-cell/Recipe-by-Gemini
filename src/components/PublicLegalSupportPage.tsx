@@ -39,11 +39,16 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
   const [docLang, setDocLang] = useState<'bilingual' | 'en' | 'zh'>('bilingual');
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
-  // Support ticket state
+  // Support request state (opens user's mail client via mailto: + keeps local draft copy)
   const [ticketEmail, setTicketEmail] = useState(currentUser?.email || '');
   const [ticketTopic, setTicketTopic] = useState<'general' | 'bug' | 'account' | 'ugc'>('general');
   const [ticketMessage, setTicketMessage] = useState('');
-  const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
+  const [submittedTicket, setSubmittedTicket] = useState<{
+    id: string;
+    mailtoHref: string;
+    summaryText: string;
+  } | null>(null);
+  const [copiedTicketText, setCopiedTicketText] = useState(false);
 
   // Web Account Deletion confirmation state
   const [confirmWebDeleteChecked, setConfirmWebDeleteChecked] = useState(false);
@@ -72,21 +77,61 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
     e.preventDefault();
     if (!ticketMessage.trim()) return;
     const refId = 'CJ-' + Date.now().toString(36).toUpperCase();
+    const cleanEmail = ticketEmail.trim() || 'anonymous';
+    const cleanMsg = ticketMessage.trim();
+
     try {
       const existing = JSON.parse(localStorage.getItem('culinary_support_tickets_v1') || '[]');
       existing.unshift({
         id: refId,
         uid: currentUser?.uid || 'guest',
-        email: ticketEmail.trim() || 'anonymous',
+        email: cleanEmail,
         topic: ticketTopic,
-        message: ticketMessage.trim(),
+        message: cleanMsg,
         createdAt: new Date().toISOString()
       });
       localStorage.setItem('culinary_support_tickets_v1', JSON.stringify(existing.slice(0, 30)));
     } catch {
       // ignore storage quota errors
     }
-    setSubmittedTicketId(refId);
+
+    const topicLabels: Record<'general' | 'bug' | 'account' | 'ugc', string> = {
+      general: 'General Question / 功能咨询',
+      bug: 'Bug Report / 问题反馈',
+      account: 'Account & Privacy / 账号与隐私数据',
+      ugc: 'UGC Abuse Report / 违规内容举报',
+    };
+
+    const subject = `[Culinary Journal Support #${refId}] ${topicLabels[ticketTopic]}`;
+    const bodyLines = [
+      `Reference ID: ${refId}`,
+      `Reply Email: ${cleanEmail}`,
+      `Topic: ${topicLabels[ticketTopic]}`,
+      `Account UID: ${currentUser?.uid || 'guest'}`,
+      '',
+      'Message:',
+      cleanMsg,
+    ];
+    const summaryText = `To: ${supportEmail}\nSubject: ${subject}\n\n${bodyLines.join('\n')}`;
+    const mailtoHref = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+
+    // Trigger system mail client directly (user can also click fallback or copy)
+    try {
+      const link = document.createElement('a');
+      link.href = mailtoHref;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch {
+      // fallback link shown in confirmation card
+    }
+
+    setSubmittedTicket({
+      id: refId,
+      mailtoHref,
+      summaryText,
+    });
     setTicketMessage('');
   };
 
@@ -429,15 +474,15 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
                   <span aria-hidden="true">·</span>
                   <span>食味手记官方用户支持</span>
                   <span aria-hidden="true">·</span>
-                  <span>Response Time: Within 24 Hours</span>
+                  <span>Email Support: {supportEmail}</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold font-journal-title text-[#2C2723] text-balance">
                   技术支持与帮助中心 / Official App Support
                 </h1>
                 <p className="text-sm text-[#5A5248] leading-relaxed">
-                  {showEn && 'Need help with Culinary Journal, recipe backups, kitchen voice mode, or account management? Browse common answers below or send a support request directly to our team.'}
+                  {showEn && 'Need help with Culinary Journal, recipe backups, kitchen voice mode, or account management? Browse common answers below or compose a support email directly to our developer.'}
                   {showEn && showZh && ' / '}
-                  {showZh && '如果您在使用《食味手记》记录食谱、备份导入、下厨计时或管理账号时遇到任何问题，可通过下方常见问题或在线工单直接联系开发者。'}
+                  {showZh && '如果您在使用《食味手记》记录食谱、备份导入、下厨计时或管理账号时遇到任何问题，可查阅下方常见问题，或通过邮件编辑器直接致信开发者邮箱。'}
                 </p>
               </div>
 
@@ -538,33 +583,54 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
               </div>
             </section>
 
-            {/* Interactive Support Ticket Form */}
+            {/* Email Support Composer (Opens system mail client + saves local reference draft) */}
             <section className="bg-white border border-[#EADBCE] rounded-2xl p-6 sm:p-10 space-y-5">
               <div>
                 <h2 className="text-lg font-bold text-[#2C2723]">
-                  在线提交支持反馈 / Submit a Support Request
+                  邮件反馈与技术支持 / Email Developer Support
                 </h2>
                 <p className="text-xs sm:text-sm text-[#7A7268] mt-1">
-                  Submit a ticket below or email {supportEmail} directly. / 填写下方表单提交问题，我们将在 24 小时内回复。
+                  Submitting opens your device mail app pre-addressed to {supportEmail} (and keeps a local draft log). / 点击发送将调起您的系统邮件客户端直发至 {supportEmail}（若当前浏览器未绑定邮箱客户端，可一键复制工单内容手动发送，同时本机保留一条草稿编号）。
                 </p>
               </div>
 
-              {submittedTicketId ? (
-                <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2 text-xs sm:text-sm text-emerald-950">
+              {submittedTicket ? (
+                <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-3 text-xs sm:text-sm text-emerald-950">
                   <div className="font-bold flex items-center gap-2 text-emerald-800">
                     <Check className="w-4 h-4" />
-                    <span>反馈已收到 Support Request Received (#{submittedTicketId})</span>
+                    <span>已生成支持邮件并保存本机参考编号 (#{submittedTicket.id})</span>
                   </div>
                   <p>
-                    Thank you! Your ticket reference is <strong className="font-mono">{submittedTicketId}</strong>. For urgent App Review or account inquiries, you can also send this reference directly via email to <a href={`mailto:${supportEmail}?subject=Ticket%20${submittedTicketId}`} className="underline font-semibold">{supportEmail}</a>.
+                    请确认您的系统邮件客户端已完成发送（收件人：<span className="font-mono font-semibold">{supportEmail}</span>）。若未自动弹出邮件客户端，请点击下方按钮重新调起或复制全文手动发送：
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedTicketId(null)}
-                    className="mt-2 px-3 py-1.5 bg-white border border-emerald-300 rounded-lg text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
-                  >
-                    继续提交新反馈 Submit Another Request
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <a
+                      href={submittedTicket.mailtoHref}
+                      className="px-3.5 py-2 bg-[#C85A32] hover:bg-[#B34C26] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>打开邮件客户端发送 Open Mail App</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(submittedTicket.summaryText);
+                        setCopiedTicketText(true);
+                        setTimeout(() => setCopiedTicketText(false), 2500);
+                      }}
+                      className="px-3.5 py-2 bg-white border border-emerald-300 rounded-lg text-xs font-semibold text-emerald-900 hover:bg-emerald-100 inline-flex items-center gap-1.5"
+                    >
+                      {copiedTicketText ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedTicketText ? '已复制工单全文 Copied' : '复制工单内容手动发信 Copy Email Body'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSubmittedTicket(null)}
+                      className="px-3 py-2 bg-white border border-[#EADBCE] rounded-lg text-xs font-medium text-[#5A5248] hover:text-[#2C2723]"
+                    >
+                      再写一封 Write Another
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSupportSubmit} className="space-y-4 text-xs sm:text-sm">
@@ -615,14 +681,14 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
 
                   <div className="flex items-center justify-between gap-4 flex-wrap pt-1">
                     <span className="text-xs text-[#7A7268]">
-                      Direct developer email: {supportEmail}
+                      将打开邮件客户端发送至 / Opens mailto: {supportEmail}
                     </span>
                     <button
                       type="submit"
                       className="px-5 py-2.5 bg-[#C85A32] hover:bg-[#B34C26] text-white font-semibold rounded-xl transition-colors inline-flex items-center gap-2 min-h-[44px]"
                     >
                       <Send className="w-4 h-4" />
-                      <span>提交工单 Submit Support Request</span>
+                      <span>生成邮件并发送 Compose Support Email</span>
                     </button>
                   </div>
                 </form>

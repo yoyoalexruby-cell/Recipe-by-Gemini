@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, Flag, UserX, X, Check, AlertCircle } from 'lucide-react';
 import { reportUGCContent, blockUser } from '../utils/ugcModeration';
+import { getCurrentUser } from '../utils/authService';
 import { useI18n } from '../i18n/context';
 
 interface UGCReportModalProps {
@@ -46,17 +47,19 @@ export const UGCReportModal: React.FC<UGCReportModalProps> = ({
       ? `${selectedReason}: ${customDetail.trim()}`
       : selectedReason;
 
+    const activeUser = getCurrentUser();
     reportUGCContent({
       targetId,
       targetType,
       targetTitle,
       authorId,
       authorName,
+      reporterId: activeUser?.uid || 'guest',
       reason: reasonText
     });
 
     if (alsoBlockUser && authorId) {
-      blockUser(authorId, authorName);
+      blockUser(authorId, authorName, activeUser);
     }
 
     setSubmitted(true);

@@ -266,8 +266,13 @@ export async function downloadFullBackupJson(
   const a = document.createElement('a');
   a.href = url;
   a.download = `食味手记_全量备份_v${CURRENT_BACKUP_VERSION}_${formatLocalDate()}.json`;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 1500);
 
   return {
     recipeCount: bundle.recipes.length,

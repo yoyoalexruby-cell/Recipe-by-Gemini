@@ -677,12 +677,12 @@ export const STATIC_UI_MAP: Record<string, StaticTranslationEntry> = {
     'fr-FR': 'Partager l\'App (QR / Lien)',
     'es-ES': 'Compartir App (QR / Enlace)'
   },
-  '多端支持：安卓 · 苹果 · 微信小程序 · 网页': {
-    'zh-CN': '多端支持：安卓 · 苹果 · 微信小程序 · 网页',
-    'en-US': 'Multi-Platform: iOS · Android · Mini Program · Web',
+  '跨平台支持：安卓 · 苹果 · 微信访问 · 网页': {
+    'zh-CN': '跨平台支持：安卓 · 苹果 · 微信访问 · 网页',
+    'en-US': 'Cross-Platform: iOS · Android · WeChat Browser · Web',
     'ja-JP': 'マルチ対応：iOS・Android・WeChat・Web',
-    'fr-FR': 'Multiplateforme : iOS · Android · Mini-Programme · Web',
-    'es-ES': 'Multiplataforma: iOS · Android · Mini Programa · Web'
+    'fr-FR': 'Multiplateforme : iOS · Android · WeChat · Web',
+    'es-ES': 'Multiplataforma: iOS · Android · WeChat · Web'
   },
   '《隐私保护政策》': {
     'zh-CN': '《隐私保护政策》',

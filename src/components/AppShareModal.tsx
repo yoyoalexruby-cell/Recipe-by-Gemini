@@ -52,7 +52,7 @@ export const AppShareModal: React.FC<AppShareModalProps> = ({ isOpen, onClose })
   const wechatShareMessage = `🍲【好友邀请】我正在使用《食味手记》做菜手帐！
 ✨ 双手油水不沾屏免触语音伴厨，还能一键生成A4精美手帐与买菜清单。
 👉 点击链接直接打开体验：${appShareUrl}
-（支持手机微信、Safari、Chrome及电脑端实时同步）`;
+（支持手机微信、Safari、Chrome及电脑端浏览器打开，支持 JSON 跨设备迁移备份）`;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -177,7 +177,7 @@ export const AppShareModal: React.FC<AppShareModalProps> = ({ isOpen, onClose })
 
         ctx.fillStyle = '#7A7268';
         ctx.font = '13px sans-serif';
-        ctx.fillText('免安装即用 · 安卓 / 苹果 / 微信小程序 / 网页全支持', 375, 825);
+        ctx.fillText('免安装即用 · 安卓 / 苹果 / 微信浏览器 / 网页全支持', 375, 825);
 
         // 6. Footer badge
         ctx.fillStyle = '#FAF3EC';
@@ -187,11 +187,11 @@ export const AppShareModal: React.FC<AppShareModalProps> = ({ isOpen, onClose })
 
         ctx.fillStyle = '#C85A32';
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillText('多端同步支持 · 随时随地掌勺美味', 375, 930);
+        ctx.fillText('支持 JSON 备份迁移 · 随时随地掌勺美味', 375, 930);
 
         ctx.fillStyle = '#7A7268';
         ctx.font = '13px sans-serif';
-        ctx.fillText('🍏 苹果 iOS  ·  📱 安卓 Android  ·  💬 微信小程序  ·  💻 桌面网页', 375, 960);
+        ctx.fillText('🍏 苹果 iOS  ·  📱 安卓 Android  ·  💬 微信访问  ·  💻 桌面网页', 375, 960);
 
         // Export as image
         const imgUrl = canvas.toDataURL('image/png');
@@ -296,7 +296,7 @@ export const AppShareModal: React.FC<AppShareModalProps> = ({ isOpen, onClose })
               <div className="flex items-center justify-center gap-1.5 flex-wrap text-[11px] text-[#7A7268] pt-1 pb-2">
                 <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#EADBCE]">🍏 iOS</span>
                 <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#EADBCE]">📱 安卓</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#EADBCE]">💬 微信小程序</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#EADBCE]">💬 微信访问</span>
                 <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#EADBCE]">💻 网页端</span>
               </div>
 

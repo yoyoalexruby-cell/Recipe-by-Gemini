@@ -23,13 +23,19 @@
 GEMINI_API_KEY=""               # 可选：用于服务端高精度烹饪步骤语音转写
 GEMINI_TRANSCRIBE_MODEL="gemini-3.5-transcribe"
 OFFICIAL_OPERATOR_SECRET=""     # 可选：服务端官方主厨与内容巡检控制台解锁口令（留空则保持只读锁定）
+OPERATOR_SIGNING_SECRET=""      # 可选但推荐：生产多实例部署时的官方 HMAC 令牌签名密钥（留空则由 OFFICIAL_OPERATOR_SECRET 派生）
 APP_URL="http://localhost:3000"
 ```
 
-## 本地开发、测试与构建
+> **多实例与限流说明**：`/api/transcribe`（20次/分钟）与 `/api/admin/login`（8次/15分钟）内置基于 Express 单进程内存的 IP 限流器；多副本部署时请在网关/Cloud Armor 层叠加全局限流，并配置固定的 `OPERATOR_SIGNING_SECRET` 以确保多实例间官方会话令牌互通。
+
+## 运行环境、开发、测试与构建
+
+- **Node.js 要求**：`>=22.18.0`（已在 `package.json` `engines` 中声明；生产启动命令 `npm start` 使用 Node 22 原生 TypeScript 类型剥离直接运行 `server.ts`）
+- **锁定依赖**：仓库已提交 `package-lock.json`，支持 CI 环境执行确定性 `npm ci`
 
 ```bash
-# 1. 安装依赖
+# 1. 安装依赖（CI 环境可使用 npm ci）
 npm install
 
 # 2. 启动全栈开发服务 (http://localhost:3000)
@@ -42,6 +48,15 @@ npm test
 # 4. 构建生产环境前端静态产物与离线 PWA Service Worker
 npm run build
 
-# 5. 启动生产环境服务（自动托管 dist/ 静态资源与 /api/* 接口）
+# 5. 运行真实浏览器 Playwright E2E 测试（需先执行 npm run build）
+npm run test:e2e
+
+# 6. 启动生产环境服务（自动托管 dist/ 静态资源与 /api/* 接口）
 npm start
 ```
+
+## 交付边界说明（Web / PWA vs. iOS App Store 原生壳）
+
+- **Web / PWA 公测与生产就绪**：已完成前后端构建、Service Worker 离线缓存（约 3.5MB 预缓存 + 按需图片缓存）、本地 PBKDF2 账号体系、服务端官方鉴权、全量备份/还原、隐私声明与 `mailto:` 支持入口。
+- **App Store 原生包尚未生成**：本仓库包含 `capacitor.config.json` 安全基础配置（已禁用明文 HTTP 与混合内容），但仍需在配备 macOS / Xcode 的环境中安装 `@capacitor/core`、`@capacitor/cli`、`@capacitor/ios` 并执行 `npx cap add ios`，补齐原生 `Info.plist`（相机/相册/麦克风权限描述）与 `PrivacyInfo.xcprivacy` 隐私清单后再提交 TestFlight / App Store Connect 审核。
+

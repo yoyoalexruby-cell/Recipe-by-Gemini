@@ -21,21 +21,25 @@
 
 ---
 
-## 二、必填合规公开网址（无需自建官网，直接复制）
+> **当前仓库交付边界说明**：本仓库当前已达到 **Web / PWA 可部署状态**。若后续需正式提交 Apple App Store，还需先在 macOS 上补齐 `@capacitor/core` / `@capacitor/ios`、`ios/` 原生工程、`Info.plist` 权限描述与 `PrivacyInfo.xcprivacy` 隐私清单，并完成真机 Xcode Archive 与 TestFlight 回归。
 
-> **重要提醒**：提审前请确保您已在 AI Studio 右上角重新点击部署更新，确保以下链接为最新版本。
+---
+
+## 二、必填合规公开网址（请替换为您正式部署后的 HTTPS 生产域名）
+
+> **重要提醒**：提审前请勿填写临时开发/预览域名，务必替换为正式生产域名，并逐一验证返回 HTTP 200 且内容可正常渲染：
 
 - **隐私政策网址 (Privacy Policy URL)** *(必填)*：
   ```text
-  https://ais-pre-5iynx7acz5wmc4zbh2uoyc-66813115109.asia-northeast1.run.app/?page=privacy
+  https://<YOUR-PRODUCTION-DOMAIN>/?page=privacy
   ```
 - **技术支持网址 (Support URL)** *(必填)*：
   ```text
-  https://ais-pre-5iynx7acz5wmc4zbh2uoyc-66813115109.asia-northeast1.run.app/?page=support
+  https://<YOUR-PRODUCTION-DOMAIN>/?page=support
   ```
 - **营销网址 (Marketing URL)** *(选填，可留空或填主站)*：
   ```text
-  https://ais-pre-5iynx7acz5wmc4zbh2uoyc-66813115109.asia-northeast1.run.app
+  https://<YOUR-PRODUCTION-DOMAIN>
   ```
 
 ---
@@ -220,9 +224,10 @@ npx cap open ios
 
 ---
 
-## 九、您自己的主理人运营口令备忘（请妥善保存）
+## 九、官方运营控制台服务端鉴权说明（已移除前端硬编码口令）
 
 - **食味广场「官方运营与内容监管台」入口**：打开 `食味广场` -> 右上角点击 `官方运营与内容监管台`
-- **官方主厨快捷切换口令**：`Official2026!`（或快捷码 `8888`）
-- **官方主厨独立登录账号**：`official@culinaryjournal.app` / 密码：`Official2026!`
+- **服务端环境变量配置**：前端与文档中不再保留任何默认口令或测试管理员账号。请在生产环境服务端配置：
+  - `OFFICIAL_OPERATOR_SECRET`：解锁官方主厨发布、精选菜单编排与举报下架操作的运营口令（留空时控制台自动保持只读锁定态）。
+  - `OPERATOR_SIGNING_SECRET`：用于跨多实例 / 服务重启稳定签发并校验服务端 HMAC 会话令牌的密钥。
 - **四季菜单自动轮换状态**：已默认开启 **全年二十四节气与周度自动轮换（每周一 00:00 自动换新首屏主打菜单）**。

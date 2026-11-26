@@ -70,9 +70,9 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-[#2C2723] font-journal-title flex items-center gap-2">
-                <span>多端同步与平台支持指南</span>
+                <span>跨平台使用与迁移备份指南</span>
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#C85A32]/10 text-[#C85A32] font-sans font-medium">
-                  安卓 · 苹果 · 微信小程序 · 网页 · 商店上架
+                  安卓 · 苹果 · 微信浏览器 · 网页 · 商店上架
                 </span>
               </h2>
               <p className="text-xs text-[#7A7268]">
@@ -101,7 +101,7 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
             }`}
           >
             <MessageCircle className="w-4 h-4 text-[#07C160]" />
-            <span>微信小程序 / 微信端</span>
+            <span>微信内打开 / 微信生态</span>
           </button>
 
           <button
@@ -655,7 +655,7 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
             </div>
           )}
 
-          {/* TAB 1: 微信小程序 / 微信生态 */}
+          {/* TAB 1: 微信内打开 / 微信生态 */}
           {activeTab === 'wechat' && (
             <div className="space-y-4 animate-fade-in">
               <div className="flex flex-col md:flex-row items-center gap-6 p-5 bg-[#F6FAF6] rounded-2xl border border-[#D5EBD7]">
@@ -670,23 +670,23 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
 
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-[#07C160] uppercase tracking-wider block">
-                    WeChat Mini Program & In-App Support
+                    WeChat In-App Browser Support
                   </span>
                   <h3 className="text-base sm:text-lg font-bold text-[#2C2723] font-journal-title">
-                    微信生态深度适配 · 一键分享朋友圈与好友
+                    微信内直接打开体验 · 一键生成长图卡片分享
                   </h3>
                   <p className="text-xs sm:text-sm text-[#5A5248] leading-relaxed">
-                    在微信环境下无缝体验：支持原生手帐卡片长按保存、微信聊天会话快速转发、下厨菜谱直接添加至「微信我的小程序」或手机桌面快捷方式。
+                    在微信内置浏览器中可免安装直接访问：支持生成并长按保存高清手帐卡片、微信聊天快速转发应用链接或收藏到微信浮窗。
                   </p>
                   <div className="pt-2 flex flex-wrap gap-2 text-xs">
                     <span className="px-2.5 py-1 bg-white border border-[#D5EBD7] text-[#07C160] rounded-md font-medium">
                       ✓ 免安装即开即用
                     </span>
                     <span className="px-2.5 py-1 bg-white border border-[#D5EBD7] text-[#07C160] rounded-md font-medium">
-                      ✓ 微信好友实时查阅
+                      ✓ 分享长图与口令给好友
                     </span>
                     <span className="px-2.5 py-1 bg-white border border-[#D5EBD7] text-[#07C160] rounded-md font-medium">
-                      ✓ 离线本地储存
+                      ✓ 本机离线沙盒储存
                     </span>
                   </div>
                 </div>
@@ -696,7 +696,7 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
                 <h4 className="font-bold text-[#2C2723] text-sm">微信内操作指引：</h4>
                 <ol className="list-decimal pl-5 space-y-1.5 text-xs text-[#5A5248]">
                   <li>在微信内置浏览器中打开本应用，点击右上角「···」菜单；</li>
-                  <li>选择<strong>「添加到我的小程序」</strong>或<strong>「添加到手机桌面」</strong>，下次下厨直接点击桌面图标打开；</li>
+                  <li>选择<strong>「收藏」或「浮窗」</strong>（如需长期备份，建议在外部 Safari / Chrome 打开并导出 JSON 备份）；</li>
                   <li>制作好的手帐卡片支持点击「生成手帐卡」后长按图片直接发送给微信好友或保存至系统相册。</li>
                 </ol>
 
@@ -824,7 +824,7 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-[#5A5248] leading-relaxed">
-                  支持 Chrome、Microsoft Edge、Safari、Firefox、360安全浏览器 等桌面环境。支持大屏幕下厨工作台、键盘快捷键、GitHub 多设备即时双向云备份以及高清 A4 矢量 PDF 打印。
+                  支持 Chrome、Microsoft Edge、Safari、Firefox 等桌面现代浏览器。支持大屏幕下厨工作台、键盘快捷键、GitHub 手帐快照备份以及高清 A4 图文 PDF 打印导出。
                 </p>
               </div>
 
@@ -836,8 +836,8 @@ export const MultiPlatformGuideModal: React.FC<MultiPlatformGuideModalProps> = (
                 </div>
                 <div className="p-3 bg-white border border-[#EADBCE] rounded-xl text-center space-y-1">
                   <span className="text-lg">☁️</span>
-                  <strong className="block text-[#2C2723]">多端即时同步</strong>
-                  <p className="text-[#7A7268]">电脑端整理菜谱，手机微信小程序随时掌勺</p>
+                  <strong className="block text-[#2C2723]">跨设备备份迁移</strong>
+                  <p className="text-[#7A7268]">电脑端整理菜谱后可导出全量 JSON 或推送 GitHub 快照迁移到手机端</p>
                 </div>
                 <div className="p-3 bg-white border border-[#EADBCE] rounded-xl text-center space-y-1">
                   <span className="text-lg">💾</span>
