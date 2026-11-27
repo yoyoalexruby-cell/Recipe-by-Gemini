@@ -296,8 +296,8 @@ export const OfficialOpsModal: React.FC<OfficialOpsModalProps> = ({
               </h2>
               <p className="text-xs text-[#7A7268]">
                 {language === 'zh-CN'
-                  ? '官方主厨日常发谱 · 精选主题菜单编排 · 24h 违规内容巡检处置（符合 Apple Guideline 1.2）'
-                  : 'Official recipe publishing, curated menu management, and 24h UGC safety moderation'}
+                  ? '官方主厨日常发谱 · 精选主题菜单编排 · 本机违规内容巡检与屏蔽管理'
+                  : 'Official recipe publishing, curated menu management, and local UGC safety moderation'}
               </p>
             </div>
           </div>
@@ -813,11 +813,11 @@ export const OfficialOpsModal: React.FC<OfficialOpsModalProps> = ({
                 )}
               </div>
 
-              {/* 24h User Report Queue */}
+              {/* Local Device User Report Queue */}
               <div className="bg-white border border-[#EADBCE] rounded-xl p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-bold text-[#2C2723]">
-                    第四道防线：社区举报工单与 24 小时人工巡检队列 ({reports.length})
+                    第四道防线：本机举报记录与人工下架队列 ({reports.length})
                   </div>
                   <span className="text-[11px] text-[#7A7268]">
                     同一内容被举报 ≥ 2 次将触发自动熔断隐藏

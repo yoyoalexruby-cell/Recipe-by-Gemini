@@ -63,15 +63,32 @@ export const UGCReportModal: React.FC<UGCReportModalProps> = ({
     }
 
     setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      onSuccess?.();
-      onClose();
-    }, 1800);
+    onSuccess?.();
+  };
+
+  const supportEmail = 'yoyoalexruby@gmail.com';
+  const escalationMailto = `mailto:${supportEmail}?subject=${encodeURIComponent(
+    `[Culinary Journal UGC Report] ${targetTitle || targetId}`
+  )}&body=${encodeURIComponent(
+    `Reported Target: ${targetTitle || targetId} (${targetType})\nAuthor: ${authorName} (${authorId})\nReason: ${
+      customDetail.trim() ? `${selectedReason}: ${customDetail.trim()}` : selectedReason
+    }`
+  )}`;
+
+  const handleResetAndClose = () => {
+    setSubmitted(false);
+    setCustomDetail('');
+    setAlsoBlockUser(false);
+    onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={language === 'zh-CN' ? '举报与内容安全反馈' : 'Report Inappropriate Content'}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+    >
       <div className="bg-[#FAF7F2] rounded-2xl border border-[#EADBCE] shadow-2xl max-w-md w-full p-5 relative overflow-hidden animate-fade-in text-xs">
         
         {/* Header */}
@@ -85,14 +102,14 @@ export const UGCReportModal: React.FC<UGCReportModalProps> = ({
                 {language === 'zh-CN' ? '举报与内容安全反馈' : 'Report Inappropriate Content'}
               </h3>
               <p className="text-[10px] text-[#7A7268]">
-                {language === 'zh-CN' ? '严格守护温暖干净的美食手帐社区' : 'Community Safety & Clean Environment'}
+                {language === 'zh-CN' ? '本机即时屏蔽保护与邮件人工反馈通道' : 'Instant Local Blocking & Email Escalation'}
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleResetAndClose}
             className="w-7 h-7 rounded-full hover:bg-stone-200/60 flex items-center justify-center text-[#7A7268]"
           >
             <X className="w-4 h-4" />
@@ -100,18 +117,33 @@ export const UGCReportModal: React.FC<UGCReportModalProps> = ({
         </div>
 
         {submitted ? (
-          <div className="py-8 text-center space-y-2">
+          <div className="py-6 text-center space-y-3">
             <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
               <Check className="w-6 h-6" />
             </div>
             <h4 className="font-bold text-sm text-[#2C2723]">
-              {language === 'zh-CN' ? '感谢您的监督与反馈！' : 'Thank you for your report!'}
+              {language === 'zh-CN' ? '举报已记录在本机' : 'Report Logged Locally'}
             </h4>
-            <p className="text-[#7A7268] text-[11px] max-w-xs mx-auto">
-              {language === 'zh-CN' 
-                ? '我们已收到记录，平台安全组将在 24 小时内进行人工核查处理。' 
-                : 'Our moderation team will review this content within 24 hours.'}
+            <p className="text-[#5A5248] text-[11px] max-w-xs mx-auto leading-relaxed">
+              {language === 'zh-CN'
+                ? '该记录已保存至本机监管列表（如勾选屏蔽则已立即隐藏该作者全部内容）。如需人工介入处理，请点击下方通过邮件联系开发者：'
+                : 'Your report has been saved locally on this device (and the author is hidden immediately if blocked). For manual review, please email the developer:'}
             </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
+              <a
+                href={escalationMailto}
+                className="px-3.5 py-2 rounded-lg bg-[#C85A32] hover:bg-[#B34C26] text-white font-semibold transition-colors"
+              >
+                {language === 'zh-CN' ? `邮件联系 ${supportEmail}` : `Email ${supportEmail}`}
+              </a>
+              <button
+                type="button"
+                onClick={handleResetAndClose}
+                className="px-3.5 py-2 rounded-lg border border-[#EADBCE] bg-white text-[#5A5248] hover:text-[#2C2723] font-medium"
+              >
+                {language === 'zh-CN' ? '完成关闭' : 'Done'}
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 pt-3">

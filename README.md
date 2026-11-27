@@ -48,7 +48,7 @@ npm test
 # 4. 构建生产环境前端静态产物与离线 PWA Service Worker
 npm run build
 
-# 5. 运行真实浏览器 Playwright E2E 测试（需先执行 npm run build）
+# 5. 运行真实浏览器 Playwright E2E 测试（需先执行 npm run build；若 4173 端口被占用可指定 E2E_PORT=4174 npm run test:e2e）
 npm run test:e2e
 
 # 6. 启动生产环境服务（自动托管 dist/ 静态资源与 /api/* 接口）
@@ -57,6 +57,6 @@ npm start
 
 ## 交付边界说明（Web / PWA vs. iOS App Store 原生壳）
 
-- **Web / PWA 公测与生产就绪**：已完成前后端构建、Service Worker 离线缓存（约 3.5MB 预缓存 + 按需图片缓存）、本地 PBKDF2 账号体系、服务端官方鉴权、全量备份/还原、隐私声明与 `mailto:` 支持入口。
+- **Web / PWA Release Candidate（准发布候选）**：已完成前后端构建、Service Worker 离线缓存（约 3.5MB 预缓存 + 按需图片缓存）、本地 PBKDF2 账号体系、服务端官方鉴权、全量备份/还原、隐私声明、`mailto:` 支持与本机举报屏蔽闭环，以及 15 项单元测试 + 4 项 Playwright 端到端测试；在 GitHub Actions CI 全绿并完成真机 iPhone/Android 手动回归后即可进入正式发布。
 - **App Store 原生包尚未生成**：本仓库包含 `capacitor.config.json` 安全基础配置（已禁用明文 HTTP 与混合内容），但仍需在配备 macOS / Xcode 的环境中安装 `@capacitor/core`、`@capacitor/cli`、`@capacitor/ios` 并执行 `npx cap add ios`，补齐原生 `Info.plist`（相机/相册/麦克风权限描述）与 `PrivacyInfo.xcprivacy` 隐私清单后再提交 TestFlight / App Store Connect 审核。
 

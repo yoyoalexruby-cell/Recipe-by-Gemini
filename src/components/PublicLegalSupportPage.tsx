@@ -567,7 +567,7 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
                       3. How do I report objectionable content or block a user in Culinary Square? / 如何举报违规食谱或屏蔽用户？
                     </h3>
                     <p className="text-xs sm:text-sm text-[#5A5248] leading-relaxed">
-                      Tap the flag/report button on any public recipe or comment in Culinary Square to report inappropriate content or immediately block that author. Blocked authors' posts disappear from your feed instantaneously, and our team reviews all reports within 24 hours. / 在「食味广场」任意公开菜谱或评论旁点击举报/拉黑按钮，即可一键屏蔽该作者全部内容并提交违规举报，我们承诺在 24 小时内巡检处理。
+                      Tap the flag/report button on any public recipe or comment in Culinary Square to log a local report and immediately block that author (hiding all their posts on this device immediately). Because this edition runs locally without a central community server, please also email <a href={`mailto:${supportEmail}`} className="text-[#C85A32] underline">{supportEmail}</a> if you need direct developer assistance. / 在「食味广场」任意公开菜谱或评论旁点击举报/拉黑按钮，举报会记录在本机并可立即屏蔽该作者（拉黑后该作者作品即刻从本机隐藏）；当前版本为本机单机手帐，如需人工协助核查，请发邮件至 <a href={`mailto:${supportEmail}`} className="text-[#C85A32] underline">{supportEmail}</a>。
                     </p>
                   </div>
 
@@ -726,7 +726,7 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
                   <ul className="list-disc pl-5 space-y-1.5">
                     <li>You may not post unlawful, defamatory, hateful, sexually explicit, infringing, or spam content.</li>
                     <li>Users can flag/report any objectionable recipe or comment and immediately block abusive authors directly in the App.</li>
-                    <li>Reported content is reviewed and acted upon (removed and offending accounts ejected) within <strong>24 hours</strong>.</li>
+                    <li>Reports are recorded locally on your device (with automatic local hiding upon repeated reports) and you can immediately block any author. For manual developer review or content inquiries, email <a href={`mailto:${supportEmail}`} className="text-[#C85A32] underline">{supportEmail}</a>.</li>
                   </ul>
                 </section>
 
@@ -760,7 +760,7 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
                 <section className="space-y-1.5">
                   <h2 className="text-lg font-bold text-[#2C2723]">二、社区内容安全与零容忍公约（Apple Guideline 1.2 合规）</h2>
                   <p>
-                    使用「食味广场」公开分享或评论互动时，我们对违法违规、侵权盗图、垃圾广告及恶意骚扰行为实行<strong>零容忍政策</strong>：任何用户均可对不当内容发起一键举报或一键拉黑屏蔽作者（拉黑后即时从您的列表中隐藏），运营团队将在收到举报后 24 小时内下架违规内容并封禁违规账号。
+                    使用「食味广场」公开分享或评论互动时，我们对违法违规、侵权盗图、垃圾广告及恶意骚扰行为实行<strong>零容忍政策</strong>：系统内置发布前违禁词与食品安全自动拦截，任何用户均可对不当内容发起举报或一键拉黑屏蔽作者（举报将记录在本机、拉黑后即时从您的列表中隐藏，同条目重复举报将自动本机熔断下架）；如需开发者人工协助处理，请发邮件至 <a href={`mailto:${supportEmail}`} className="text-[#C85A32] underline">{supportEmail}</a>。
                   </p>
                 </section>
 
@@ -856,7 +856,7 @@ export const PublicLegalSupportPage: React.FC<PublicLegalSupportPageProps> = ({
                 </div>
               ) : (
                 <p className="text-xs text-rose-900">
-                  如需人工协助核销任何历史反馈记录，也可发送邮件至 <a href={`mailto:${supportEmail}?subject=Account%20Deletion%20Request`} className="underline font-semibold">{supportEmail}</a>，我们将在 24 小时内处理完毕。
+                  如需人工协助核销任何历史邮件反馈记录，请发送邮件至 <a href={`mailto:${supportEmail}?subject=Account%20Deletion%20Request`} className="underline font-semibold">{supportEmail}</a>，收到后我们会尽快通过邮件为您处理。
                 </p>
               )}
             </div>

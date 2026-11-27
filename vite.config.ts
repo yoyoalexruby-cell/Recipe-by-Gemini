@@ -14,6 +14,7 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg'],
         manifest: {
           id: '/',
+          lang: 'zh-CN',
           name: '食味手记 - 私房烹饪手帐',
           short_name: '食味手记',
           description: '精致温暖的私房做菜手帐本，支持详细食谱记录、动态食材清单、步骤拍照与心得海报分享',

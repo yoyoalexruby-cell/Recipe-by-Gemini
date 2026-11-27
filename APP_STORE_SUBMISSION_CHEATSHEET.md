@@ -161,10 +161,10 @@
    2. Account Deletion (Guideline 5.1.1(v) Compliance):
    - When signed in, tap the user avatar in the top-right header -> select the "Edit Profile / 修改个人资料" tab -> scroll to the red "Delete Account / 永久注销并删除账号" section -> check the confirmation box and tap confirm for immediate, permanent deletion of the account and all associated data (no email/phone customer service required).
 
-   3. UGC Safety & Moderation (Guideline 1.2 Compliance):
-   - Pre-publish Filter: Public recipes and comments pass through an automated prohibited-term & food-safety hazard filter before appearing in Culinary Square.
-   - Report & Instant Block: Every public recipe card in Culinary Square features a Flag icon in its top-right corner allowing users to report objectionable content and immediately block the author (instantly hiding all content from that author).
-   - 24h Moderation: Reported items are reviewed and removed within 24 hours.
+   3. Local-First Content Safety & Moderation:
+   - Pre-publish Filter: Public recipes and comments pass through an automated prohibited-term & food-safety hazard filter before appearing in the local Culinary Square feed.
+   - Report & Instant Block: Every public recipe card in Culinary Square features a Flag icon allowing users to log a local report, immediately block the author (instantly hiding all content from that author on the device), or escalate directly via email (yoyoalexruby@gmail.com).
+   - Scope Note: Culinary Square currently operates on local-first device storage with curated seed menus rather than a multi-tenant remote community server.
    ```
 
 ---

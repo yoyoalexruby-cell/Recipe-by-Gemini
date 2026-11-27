@@ -17,6 +17,9 @@ function resolveChromiumExecutablePath(): string | undefined {
   return undefined;
 }
 
+const E2E_PORT = Number(process.env.E2E_PORT || 4173);
+const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 45_000,
@@ -27,7 +30,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: E2E_BASE_URL,
     locale: 'zh-CN',
     headless: true,
     acceptDownloads: true,
@@ -38,8 +41,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'PORT=4173 NODE_ENV=production node server.ts',
-    url: 'http://127.0.0.1:4173',
+    command: `PORT=${E2E_PORT} NODE_ENV=production node server.ts`,
+    url: E2E_BASE_URL,
     reuseExistingServer: false,
     timeout: 30_000,
   },
