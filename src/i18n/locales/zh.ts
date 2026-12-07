@@ -74,7 +74,7 @@ export const zhTranslations: Record<TranslationKey, string> = {
   'journal.heroTitle': '今日下厨，把日子过得热气腾腾',
   'journal.heroDesc': '详细记录食材用量、关键火候时序与心得复盘。每一张手帐页，都是留给餐桌的温柔回忆。',
   'journal.chef': '专属大厨：',
-  'journal.loginPrompt': '(点击登录以享受多端独立手帐)',
+  'journal.loginPrompt': '(登录后可切换本机独立账号并导出备份迁移)',
   'journal.searchPlaceholder': '模糊与近义词搜索菜名、食材 (如：肉、虾、抹茶、生抽)...',
   'journal.squareInspiration': '去食味广场找灵感',
   'journal.noRecipes': '当前分类下暂无菜谱手帐',

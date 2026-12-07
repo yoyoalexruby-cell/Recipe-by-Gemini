@@ -113,16 +113,30 @@ test.describe('Culinary Journal End-to-End Critical Flows', () => {
   test('4. PWA offline cold reload and previously cached dish image availability', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     await page.goto('/');
 
-    // Wait for Workbox Service Worker registration & control
+    // Wait explicitly for Service Worker registration & active controller (handles cold-start timing)
+    await page.waitForFunction(
+      async () => {
+        if (!('serviceWorker' in navigator)) return false;
+        const reg = await navigator.serviceWorker.getRegistration();
+        return Boolean(reg && (reg.active || reg.installing || reg.waiting));
+      },
+      { timeout: 60_000 }
+    );
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
-    await page.reload();
 
-    const hasController = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
-    expect(hasController).toBe(true);
+    const controlledBeforeReload = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
+    if (!controlledBeforeReload) {
+      await page.reload();
+    }
+
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null, {
+      timeout: 60_000,
+    });
 
     // Ensure at least one bundled dish image finishes loading into Workbox runtime cache
     const firstImg = page.locator('img').first();

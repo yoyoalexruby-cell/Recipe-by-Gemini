@@ -74,7 +74,7 @@ export const enTranslations: Record<TranslationKey, string> = {
   'journal.heroTitle': 'Cooking Today, Savoring the Warmth of Everyday Life',
   'journal.heroDesc': 'Detailed records of ingredients, precise heat timings, and culinary reflections. Each journal page is a warm memory preserved for your table.',
   'journal.chef': 'Chef: ',
-  'journal.loginPrompt': '(Sign in to enjoy private multi-device journals)',
+  'journal.loginPrompt': '(Sign in for separate local profiles & backup migration)',
   'journal.searchPlaceholder': 'Search dishes, ingredients, seasonings (e.g. beef, matcha, soy sauce)...',
   'journal.squareInspiration': 'Explore Community',
   'journal.noRecipes': 'No recipe journals found in this category',

@@ -1,4 +1,6 @@
 import express from 'express';
+import compression from 'compression';
+import helmet from 'helmet';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import crypto from 'node:crypto';
@@ -10,9 +12,73 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+const DIST_INDEX = path.resolve('dist/index.html');
+const IS_PRODUCTION =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV !== 'development' && fs.existsSync(DIST_INDEX));
+
+// Hide Express fingerprint header
+app.disable('x-powered-by');
 
 // Trust single upstream reverse proxy (Cloud Run / Nginx) so req.ip cannot be spoofed via raw X-Forwarded-For chains
 app.set('trust proxy', 1);
+
+// Enable gzip/deflate response compression for JS/CSS/HTML/JSON/SVG assets
+app.use(compression());
+
+// Production HTTP security headers (keep AI Studio iframe preview allowed via CSP frame-ancestors)
+app.use(
+  helmet({
+    frameguard: { action: 'sameorigin' },
+    hsts: IS_PRODUCTION
+      ? { maxAge: 31536000, includeSubDomains: true }
+      : false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: IS_PRODUCTION
+      ? {
+          directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+            fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+            imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+            mediaSrc: ["'self'", 'blob:', 'data:'],
+            connectSrc: [
+              "'self'",
+              'data:',
+              'blob:',
+              'https://api.github.com',
+              'https://fonts.googleapis.com',
+              'https://fonts.gstatic.com',
+            ],
+            workerSrc: ["'self'", 'blob:'],
+            manifestSrc: ["'self'"],
+            objectSrc: ["'none'"],
+            baseUri: ["'self'"],
+            formAction: ["'self'"],
+            frameAncestors: [
+              "'self'",
+              'https://aistudio.google.com',
+              'https://*.aistudio.google.com',
+              'https://*.googleusercontent.com',
+            ],
+            upgradeInsecureRequests: null,
+          },
+        }
+      : false,
+  })
+);
+
+// Explicit browser feature permissions policy (allow same-origin mic/camera for dictation & photo capture)
+app.use((_req, res, next) => {
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()'
+  );
+  next();
+});
 
 // Cap JSON body payload to 12MB (supports ~8MB compressed audio clips while preventing memory exhaustion)
 app.use(express.json({ limit: '12mb' }));
@@ -258,15 +324,32 @@ app.post('/api/transcribe', async (req, res) => {
 
 // Start Express server: serve built static assets in production (or when dist/ exists and NODE_ENV !== 'development'), Vite middleware in dev
 async function startServer() {
-  const distIndex = path.resolve('dist/index.html');
-  const isProduction =
-    process.env.NODE_ENV === 'production' ||
-    (process.env.NODE_ENV !== 'development' && fs.existsSync(distIndex));
-
-  if (isProduction && fs.existsSync(distIndex)) {
-    app.use(express.static(path.resolve('dist')));
+  if (IS_PRODUCTION && fs.existsSync(DIST_INDEX)) {
+    app.use(
+      express.static(path.resolve('dist'), {
+        etag: true,
+        lastModified: true,
+        setHeaders: (res, filePath) => {
+          const normalized = filePath.replace(/\\/g, '/');
+          if (normalized.includes('/assets/')) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (
+            normalized.endsWith('/index.html') ||
+            normalized.endsWith('/sw.js') ||
+            normalized.endsWith('/registerSW.js') ||
+            normalized.endsWith('/manifest.webmanifest') ||
+            normalized.endsWith('/manifest.json')
+          ) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
-      res.sendFile(distIndex);
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(DIST_INDEX);
     });
   } else {
     const vite = await createViteServer({
@@ -310,7 +393,7 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `Culinary Journal server running on http://0.0.0.0:${PORT} (${isProduction ? 'production' : 'development'})`
+      `Culinary Journal server running on http://0.0.0.0:${PORT} (${IS_PRODUCTION ? 'production' : 'development'})`
     );
   });
 }
